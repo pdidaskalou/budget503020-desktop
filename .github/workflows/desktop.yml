@@ -78,13 +78,18 @@ jobs:
           f=$(find build/compose/binaries -name "*.${{ matrix.ext }}" | head -1)
           echo "Βρέθηκε: $f"
           cp "$f" "out/Budget503020-$V-${{ matrix.name }}.${{ matrix.ext }}"
+          echo "APPV=$V" >> "$GITHUB_ENV"
           ls -la out
       - uses: actions/upload-artifact@v4
         with:
           name: Budget503020-${{ matrix.name }}
           path: out/*
-      - name: Δημοσίευση (μόνο σε ετικέτα v*)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Δημοσίευση στα Releases (σελίδα λήψης)
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ env.APPV }}
+          name: Προϋπολογισμός 50/30/20 v${{ env.APPV }}
+          target_commitish: ${{ github.sha }}
+          body: |
+            Windows: .msi · Mac: .dmg (apple-silicon = νέοι Mac M1/M2/M3/M4, intel = παλιοί Mac) · Linux: .deb
           files: out/*
