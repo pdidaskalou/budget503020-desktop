@@ -26,6 +26,10 @@ import org.junit.Test
 import java.io.File
 import java.nio.file.Files
 import javax.imageio.ImageIO
+import java.awt.image.BufferedImage
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onAllNodes
+import androidx.compose.ui.test.performScrollTo
 
 /** Ψεύτικο «σύστημα»: κρατά ό,τι θα έγραφε σε αρχεία και δίνει έτοιμα αρχεία για εισαγωγή. */
 class FakeHost : Host {
@@ -53,8 +57,16 @@ class ScreensTest {
 
     private fun ComposeUiTest.snap(name: String) {
         waitForIdle(); Thread.sleep(150); waitForIdle()
-        val img = onRoot().captureToImage().toAwtImage()
-        ImageIO.write(img, "png", File(shotsDir, "$name.png"))
+        // Με ανοιχτό παράθυρο διαλόγου υπάρχουν δύο «ρίζες»: τις ζωγραφίζουμε τη μία πάνω στην άλλη
+        val roots = onAllNodes(isRoot()).fetchSemanticsNodes().indices.map { onAllNodes(isRoot())[it].captureToImage().toAwtImage() }
+        val out = BufferedImage(roots[0].width, roots[0].height, BufferedImage.TYPE_INT_RGB)
+        val g = out.createGraphics()
+        roots.forEachIndexed { i, im ->
+            if (i > 0) { g.color = java.awt.Color(0, 0, 0, 90); g.fillRect(0, 0, out.width, out.height) }
+            g.drawImage(im, 0, 0, null)
+        }
+        g.dispose()
+        ImageIO.write(out, "png", File(shotsDir, "$name.png"))
     }
     private fun ComposeUiTest.scroll(name: String, times: Int) {
         repeat(times) { i -> onNodeWithTag("content").performMouseInput { scroll(9f) }; snap("$name-${i + 2}") }
@@ -87,25 +99,25 @@ class ScreensTest {
         setContent { BudgetTheme { Root(app, host) } }
         // Εξαγωγή JSON από τις Ρυθμίσεις
         nav("settings")
-        onNodeWithText("📤 " + t("exportJson")).performClick(); waitForIdle()
+        onNodeWithText("📤 " + t("exportJson")).performScrollTo().performClick(); waitForIdle()
         val json = host.saved.entries.first { it.key.endsWith(".json") }.value.toString(Charsets.UTF_8)
         val back = Budget.fromImport(json)!!
         assertEquals(Json.stringify(app.b.d), Json.stringify(back))
         // Εισαγωγή του αρχείου της web: αντικαθιστά τα πάντα
         host.toOpen = "web-export.json" to res("web-export.json")
-        onNodeWithText("📥 " + t("importJson")).performClick(); waitForIdle()
+        onNodeWithText("📥 " + t("importJson")).performScrollTo().performClick(); waitForIdle()
         snap("20-import-confirm")
         onAllNodesWithText(t("ok")).onFirst().performClick(); waitForIdle()
         val web = Budget.fromImport(String(res("web-export.json"), Charsets.UTF_8))!!
         assertEquals(web.arr("transactions")!!.items.size, app.b.list("transactions").size)
         // Excel: εξαγωγή καταχωρίσεων
         nav("entries")
-        onNodeWithText("📤 " + t("exportXlsx")).performClick(); waitForIdle()
+        onNodeWithText("📤 " + t("exportXlsx")).performScrollTo().performClick(); waitForIdle()
         val x = host.saved.entries.first { it.key.endsWith(".xlsx") }.value
         assertTrue("xlsx = zip", x.size > 100 && x[0] == 'P'.code.toByte() && x[1] == 'K'.code.toByte())
         // ... και εισαγωγή του ίδιου: 0 νέα (χωρίς διπλά)
         host.toOpen = "entries.xlsx" to x
-        onNodeWithText("📥 " + t("importXlsx")).performClick(); waitForIdle()
+        onNodeWithText("📥 " + t("importXlsx")).performScrollTo().performClick(); waitForIdle()
         snap("21-excel-import")
         val before = app.b.list("transactions").size
         onNodeWithTag("dlg_submit").performClick(); waitForIdle()
@@ -119,7 +131,7 @@ class ScreensTest {
             assertFalse(app.locked)
             setContent { BudgetTheme { Root(app, FakeHost()) } }
             nav("settings")
-            onNodeWithText(t("lockSet")).performClick(); waitForIdle()
+            onNodeWithText(t("lockSet")).performScrollTo().performClick(); waitForIdle()
             onNodeWithText(t("pinNew")).performTextInput("2468")
             onNodeWithText(t("pinRepeat")).performTextInput("2468")
             snap("30-pin-set")
