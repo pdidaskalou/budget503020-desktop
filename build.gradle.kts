@@ -18,6 +18,8 @@ kotlin { jvmToolchain(17) }
 dependencies {
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
+    // Dispatchers.Main για το παράθυρο (Swing)
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.8.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation(compose.desktop.uiTestJUnit4)
 }
