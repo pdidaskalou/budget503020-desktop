@@ -205,7 +205,7 @@ fun MainScreen(app: AppState, host: Host) {
                     .background(if (sel) Color.White.copy(alpha = .16f) else Color.Transparent)
                     .clickable { app.view = k }.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(ic, fontSize = 17.sp); HSpace(12)
-                    Text(if (k == "donate") app.t("donateTitle") else app.t("nav_$k"), color = Color.White, fontSize = 15.sp,
+                    Text(if (k == "donate") app.t("openDonate") else app.t("nav_$k"), color = Color.White, fontSize = 15.sp,
                         fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal, maxLines = 1)
                 }
             }

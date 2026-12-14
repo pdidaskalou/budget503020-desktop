@@ -3,7 +3,7 @@ package gr.budget5030.core
 /** Μεταφράσεις: όλες της web εφαρμογής + όσες χρειάζεται μόνο η εφαρμογή υπολογιστή. */
 object I18n {
     private val extraEl = hashMapOf(
-        "appSubLocal" to "Κανόνας 50/30/20 · δεδομένα μόνο στη συσκευή",
+        "appSubLocal" to "Κανόνας 50/30/20 · δεδομένα μόνο στον υπολογιστή",
         "lockTitle" to "Κλείδωμα με PIN",
         "lockHint" to "Όταν είναι ενεργό, η εφαρμογή ζητά PIN κάθε φορά που ανοίγει ή επιστρέφεις σε αυτήν μετά από 1 λεπτό.",
         "lockOn" to "Ενεργό", "lockOff" to "Ανενεργό",
@@ -24,7 +24,7 @@ object I18n {
         "dataFolder" to "Φάκελος δεδομένων", "openFolder" to "Άνοιγμα φακέλου", "lockNow" to "Κλείδωμα τώρα", "pinKeyboardHint" to "Μπορείς να γράψεις το PIN και από το πληκτρολόγιο.", "fileExists" to "Το αρχείο υπάρχει ήδη. Να αντικατασταθεί;",
     )
     private val extraEn = hashMapOf(
-        "appSubLocal" to "50/30/20 rule · data only on this device",
+        "appSubLocal" to "50/30/20 rule · data only on this computer",
         "lockTitle" to "PIN lock",
         "lockHint" to "When on, the app asks for the PIN every time it opens or when you come back after 1 minute.",
         "lockOn" to "On", "lockOff" to "Off",

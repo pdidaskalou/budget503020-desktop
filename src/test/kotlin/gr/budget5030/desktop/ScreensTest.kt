@@ -9,7 +9,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.test.captureToImage
@@ -68,7 +69,7 @@ class ScreensTest {
         ImageIO.write(out, "png", File(shotsDir, "$name.png"))
     }
     private fun ComposeUiTest.scroll(name: String, times: Int) {
-        repeat(times) { i -> onNodeWithTag("content").performMouseInput { scroll(9f) }; snap("$name-${i + 2}") }
+        repeat(times) { i -> onNodeWithTag("content").performTouchInput { swipeUp(startY = bottom * 0.9f, endY = bottom * 0.2f) }; snap("$name-${i + 2}") }
     }
     private fun ComposeUiTest.nav(k: String) { onNodeWithTag("nav_$k").performClick(); waitForIdle() }
 

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,7 +54,8 @@ private fun widthOf(tm: TextMeasurer, d: DrawScope, text: String, sizePx: Float,
 fun Donut(parts: List<DonutPart>, centerTop: String, centerBottom: String) {
     val total = parts.sumOf { max(0.0, it.value) }
     val tm = rememberTextMeasurer()
-    Canvas(Modifier.fillMaxWidth().aspectRatio(1.35f)) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    Canvas(Modifier.widthIn(max = 560.dp).fillMaxWidth().aspectRatio(1.35f)) {
         val w = size.width; val h = size.height
         val r = minOf(w * 0.22f, h * 0.34f)
         val c = Offset(w / 2, h / 2)
@@ -81,6 +83,7 @@ fun Donut(parts: List<DonutPart>, centerTop: String, centerBottom: String) {
         }
         label(tm, centerTop, c.x, c.y - 4.dp.toPx(), Al.C, 11.sp.toPx(), false, grey)
         label(tm, centerBottom, c.x, c.y + 14.dp.toPx(), Al.C, 14.sp.toPx(), true, Color(0xFF22305A))
+    }
     }
 }
 
