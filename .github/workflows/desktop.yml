@@ -51,7 +51,7 @@ jobs:
             task: packageDmg
             ext: dmg
             name: mac-apple-silicon
-          - os: macos-13
+          - os: macos-15-intel
             task: packageDmg
             ext: dmg
             name: mac-intel
@@ -60,6 +60,7 @@ jobs:
             ext: deb
             name: linux-amd64
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
