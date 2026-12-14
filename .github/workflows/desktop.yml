@@ -1,0 +1,89 @@
+name: Desktop
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    # Τεστ υπολογισμών + τεστ οθονών (με εικόνες στο branch "screens")
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Γραμματοσειρές (ελληνικά και emoji για τις εικόνες)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-color-emoji fonts-noto-core >/dev/null
+      - name: Τεστ
+        run: ./gradlew --no-daemon test
+      - name: Εικόνες στο branch "screens"
+        if: always()
+        run: |
+          mkdir -p /tmp/shots
+          cp build/screens/*.png /tmp/shots/ 2>/dev/null || true
+          cp build/test-results/test/*.xml /tmp/shots/ 2>/dev/null || true
+          cd /tmp/shots
+          git init -q -b screens
+          git -c user.name=ci -c user.email=ci@example.com add -A
+          git -c user.name=ci -c user.email=ci@example.com commit -qm "screens ${GITHUB_SHA}" || exit 0
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" screens
+
+  package:
+    # Προγράμματα εγκατάστασης: κάθε ένα έχει μέσα ό,τι χρειάζεται (και Java)
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            task: packageMsi
+            ext: msi
+            name: windows
+          - os: macos-latest
+            task: packageDmg
+            ext: dmg
+            name: mac-apple-silicon
+          - os: macos-13
+            task: packageDmg
+            ext: dmg
+            name: mac-intel
+          - os: ubuntu-22.04
+            task: packageDeb
+            ext: deb
+            name: linux-amd64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Κατασκευή ${{ matrix.ext }}
+        run: ./gradlew --no-daemon ${{ matrix.task }}
+      - name: Όνομα αρχείου
+        shell: bash
+        run: |
+          V=$(grep -oE 'APP_VERSION *= *"[0-9.]+"' src/main/kotlin/gr/budget5030/desktop/Version.kt | grep -oE '[0-9.]+')
+          mkdir -p out
+          f=$(find build/compose/binaries -name "*.${{ matrix.ext }}" | head -1)
+          echo "Βρέθηκε: $f"
+          cp "$f" "out/Budget503020-$V-${{ matrix.name }}.${{ matrix.ext }}"
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Budget503020-${{ matrix.name }}
+          path: out/*
+      - name: Δημοσίευση (μόνο σε ετικέτα v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
