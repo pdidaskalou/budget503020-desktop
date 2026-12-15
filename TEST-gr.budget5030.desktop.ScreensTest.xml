@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="gr.budget5030.desktop.ScreensTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-15T12:16:22.807Z" hostname="runnervm5g69j" time="26.814">
+  <properties/>
+  <testcase name="pinLockAndUnlock" classname="gr.budget5030.desktop.ScreensTest" time="8.173"/>
+  <testcase name="jsonExportImportAndExcel" classname="gr.budget5030.desktop.ScreensTest" time="7.639"/>
+  <testcase name="walkAllScreens" classname="gr.budget5030.desktop.ScreensTest" time="11.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
