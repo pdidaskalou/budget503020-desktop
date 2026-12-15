@@ -230,7 +230,7 @@ fun MainScreen(app: AppState, host: Host) {
                         "cars" -> CarsScreen(app, { exportX("cars") }, { importX("fuel") })
                         "year" -> YearScreen(app)
                         "goals" -> GoalsScreen(app)
-                        "settings" -> SettingsScreen(app, ::exportJson, ::importJson) { if (!host.openFolder(Paths.dataDir())) app.show(Paths.dataDir().absolutePath) }
+                        "settings" -> SettingsScreen(app, ::exportJson, ::importJson) { if (!host.openFolder(Paths.visibleDataDir())) app.show(Paths.visibleDataDir().absolutePath) }
                         "help" -> HelpScreen(app)
                         "donate" -> DonateScreen(app, host)
                     }

@@ -36,6 +36,35 @@ jobs:
           git -c user.name=ci -c user.email=ci@example.com commit -qm "screens ${GITHUB_SHA}" || exit 0
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" screens
 
+  msix:
+    # Πακέτο για το Microsoft Store (το Store το υπογράφει, άρα δεν το μπλοκάρει το Smart App Control)
+    needs: test
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Εφαρμογή (χωρίς πρόγραμμα εγκατάστασης)
+        run: ./gradlew --no-daemon createDistributable
+      - name: Πακέτο .msix
+        shell: pwsh
+        run: ./packaging/make-msix.ps1 -Out out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Budget503020-windows-store-msix
+          path: out/*.msix
+      - name: Δημοσίευση στα Releases (μόνο με στοιχεία Store)
+        if: env.MSIX_REAL == 'True'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.APPV }}
+          target_commitish: ${{ github.sha }}
+          files: out/*.msix
+
   package:
     # Προγράμματα εγκατάστασης: κάθε ένα έχει μέσα ό,τι χρειάζεται (και Java)
     needs: test

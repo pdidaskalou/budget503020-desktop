@@ -83,7 +83,7 @@ fun SettingsScreen(app: AppState, onExportJson: () -> Unit, onImportJson: () -> 
             SmallBtn("📥 " + app.t("importJson"), onClick = onImportJson, modifier = Modifier.weight(1f))
         }
         VSpace(8)
-        Muted(app.t("dataFolder") + ": " + Paths.dataDir().absolutePath, size = 12)
+        Muted(app.t("dataFolder") + ": " + Paths.visibleDataDir().absolutePath, size = 12)
         SmallBtn("📂 " + app.t("openFolder"), onClick = onOpenFolder)
     }
 

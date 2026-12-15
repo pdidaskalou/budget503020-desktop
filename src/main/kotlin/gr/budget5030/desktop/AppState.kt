@@ -32,6 +32,19 @@ object Paths {
         }
         d.mkdirs(); return d
     }
+
+    /**
+     * Ο φάκελος όπως φαίνεται στην Εξερεύνηση. Στην έκδοση του Microsoft Store (MSIX) τα Windows
+     * μεταφέρουν το %APPDATA% της εφαρμογής μέσα στο %LOCALAPPDATA%\Packages\<πακέτο>\LocalCache\Roaming.
+     */
+    fun visibleDataDir(): File {
+        val d = dataDir()
+        val jh = System.getProperty("java.home") ?: return d
+        val m = Regex("""\\WindowsApps\\([^\\_]+)_[^\\]*__([a-z0-9]+)""", RegexOption.IGNORE_CASE).find(jh) ?: return d
+        val local = System.getenv("LOCALAPPDATA") ?: return d
+        val v = File(local, "Packages\\${m.groupValues[1]}_${m.groupValues[2]}\\LocalCache\\Roaming\\Budget503020")
+        return if (v.isDirectory) v else d
+    }
 }
 
 /** Μικρές ρυθμίσεις συσκευής (PIN, θόλωμα) σε prefs.json — όπως τα SharedPreferences του Android. */
